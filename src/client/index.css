@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "@fontsource-variable/nunito";
+
+@theme {
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  --color-crema: #faf6ef;
+  --color-papel: #fffdf9;
+  --color-borde: #ede3d3;
+  --color-tinta: #3d342b;
+  --color-suave: #8b7c6c;
+  --color-terracota: #cf6f4e;
+  --color-terracota-claro: #fbe9e1;
+  --color-salvia: #6f9473;
+  --color-salvia-claro: #e6efe3;
+  --color-miel: #e7b24c;
+  --color-miel-claro: #fcf2dc;
+}
+
+html, body {
+  background: var(--color-crema);
+  color: var(--color-tinta);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+button { cursor: pointer; touch-action: manipulation; }
+input, select { font-size: 16px; } /* evita que el iPhone haga zoom al escribir */
+.pb-seguro { padding-bottom: env(safe-area-inset-bottom); }
+.pt-seguro { padding-top: env(safe-area-inset-top); }

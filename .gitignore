@@ -1,0 +1,23 @@
+# Dependencias y compilados
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Cloudflare local
+.wrangler/
+worker-configuration.d.ts
+
+# Copias de seguridad de la base de datos (datos del equipo): NUNCA subir
+# Secretos locales: NUNCA subir
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+*.log

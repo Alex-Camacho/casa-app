@@ -1,0 +1,68 @@
+# Publicación automática.
+#  · En cada pull request: comprueba que el código compila (no publica nada).
+#  · En cada push a main: comprueba y publica en Cloudflare.
+# Secretos necesarios (GitHub → Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN  · token de Cloudflare con permiso "Workers Scripts: Edit"
+#   CLOUDFLARE_ACCOUNT_ID · id de la cuenta de Cloudflare
+#   CLAVE_CASA            · la clave que pide la app al entrar (la misma para los dos)
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+  publicar:
+    needs: comprobar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLAVE_CASA: ${{ secrets.CLAVE_CASA }}
+    steps:
+      - name: ¿Está configurado Cloudflare?
+        id: token
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::Falta el secreto CLOUDFLARE_API_TOKEN: no se publica (ver README)."
+            echo "hay=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "hay=si" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v5
+        if: steps.token.outputs.hay == 'si'
+      - uses: actions/setup-node@v5
+        if: steps.token.outputs.hay == 'si'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.token.outputs.hay == 'si'
+        run: npm ci
+      - name: Publicar en Cloudflare
+        if: steps.token.outputs.hay == 'si'
+        run: npm run deploy
+      - name: Guardar la clave de la casa
+        if: steps.token.outputs.hay == 'si' && env.CLAVE_CASA != ''
+        run: printf '%s' "$CLAVE_CASA" | npx wrangler secret put CLAVE_CASA

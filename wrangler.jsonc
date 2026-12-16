@@ -1,0 +1,21 @@
+{
+  // Configuración del Worker de Cloudflare. Aquí no van secretos
+  // (la clave de la casa se guarda con `wrangler secret put CLAVE_CASA`).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "casa",
+  "main": "./src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true },
+  // Un único "Durable Object" guarda los datos de la casa y avisa al instante
+  // a todos los móviles conectados cuando algo cambia.
+  "durable_objects": {
+    "bindings": [{ "name": "CASA", "class_name": "Casa" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Casa"] }],
+  "secrets": { "required": ["CLAVE_CASA"] }
+}
