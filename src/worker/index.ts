@@ -100,6 +100,10 @@ export class Casa extends DurableObject<Env> {
       for (const c of pendientes) {
         productos = productos.filter((p) => !c.borrar?.includes(p.nombre));
         for (const [de, a] of c.renombrar ?? []) productos = productos.map((p) => (p.nombre === de ? { ...p, nombre: a } : p));
+        for (const [nombre, seccion, unidad] of c.crear ?? []) {
+          if (productos.some((p) => p.nombre === nombre)) continue;
+          productos.push({ id: crypto.randomUUID(), nombre, seccion, unidad, cantidad: 1, minimo: 0, apuntado: false, comprado: false, aComprar: null });
+        }
       }
       this.estado = { ...this.estado, productos };
       this.version++;

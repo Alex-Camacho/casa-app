@@ -7,13 +7,13 @@ type Fila = string | [nombre: string, unidad: string];
 const LISTA: Record<SeccionId, Fila[]> = {
   bano: [
     ["Papel higiénico", "rollos"], "Gel de ducha", "Champú", "Acondicionador", "Pasta de dientes",
-    "Desodorante Alex", "Jabón de manos", "Crema hidratante", "Bastoncillos",
-    "Discos desmaquillantes", "Maquinillas de afeitar", "Espuma de afeitar", "Colutorio",
-    "Seda dental", ["Pañuelos de papel", "paquetes"], "Toallitas húmedas", ["Tiritas", "cajas"],
+    "Desodorante hombre", "Desodorante mujer", "Crema hidratante", "Discos desmaquillantes",
+    "Cabezal venus morado afeitar", "Colutorio Listerine morado", ["Pañuelos de papel", "paquetes"],
+    ["Tiritas / Compeed", "cajas"],
   ],
   limpieza: [
-    ["Lejía", "botellas"], "Limpiador multiusos", "Friegasuelos", "Limpiacristales",
-    "Desengrasante de cocina", "Limpiador de baño antical", "Lavavajillas a mano",
+    "Asevi multiusos spray", "Tres brujas multiusos spray", "Friegasuelos", "Volvone",
+    "Desengrasante de cocina KH7", "Limpiador de baño antical", "Lavavajillas a mano",
     "Estropajos", "Bayetas", ["Papel de cocina", "rollos"], ["Bolsas de basura", "rollos"],
     ["Guantes de goma", "pares"], "Recambio de fregona", "Ambientador",
     ["Papel de aluminio", "rollos"], ["Film transparente", "rollos"], "Pastillas para el WC",
@@ -94,13 +94,35 @@ export function despensaInicial(): Estado {
  * Cambios en la lista hechos después de cargarla en la app. Se aplican una sola vez
  * a los datos guardados, por nombre, sin tocar cantidades ni la lista de la compra.
  */
-export const CAMBIOS_LISTA: { id: string; borrar?: string[]; renombrar?: [de: string, a: string][] }[] = [
+export const CAMBIOS_LISTA: {
+  id: string;
+  borrar?: string[];
+  renombrar?: [de: string, a: string][];
+  crear?: [nombre: string, seccion: SeccionId, unidad: string][];
+}[] = [
   {
     id: "2026-12-16-edicion-alejandro",
     borrar: ["Cepillos de dientes"],
     renombrar: [
       ["Desodorante", "Desodorante Alex"],
       ["Limpiador de baño (antical)", "Limpiador de baño antical"],
+    ],
+  },
+  {
+    id: "2026-12-16-edicion-alejandro-2",
+    borrar: ["Jabón de manos", "Bastoncillos", "Espuma de afeitar", "Seda dental", "Toallitas húmedas", "Lejía", "Limpiacristales"],
+    renombrar: [
+      ["Desodorante Alex", "Desodorante hombre"],
+      ["Maquinillas de afeitar", "Cabezal venus morado afeitar"],
+      ["Colutorio", "Colutorio Listerine morado"],
+      ["Tiritas", "Tiritas / Compeed"],
+      ["Limpiador multiusos", "Asevi multiusos spray"],
+      ["Desengrasante de cocina", "Desengrasante de cocina KH7"],
+    ],
+    crear: [
+      ["Desodorante mujer", "bano", "uds"],
+      ["Tres brujas multiusos spray", "limpieza", "uds"],
+      ["Volvone", "limpieza", "uds"],
     ],
   },
 ];
