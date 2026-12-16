@@ -4,7 +4,7 @@
 //  · GET  /api/ws      → conexión en tiempo real con el Durable Object "Casa".
 import { DurableObject } from "cloudflare:workers";
 import { aplicar, type Envio, type Estado } from "../shared/dominio";
-import { despensaInicial } from "../shared/inicial";
+import { CAMBIOS_LISTA, despensaInicial } from "../shared/inicial";
 
 const COOKIE = "casa_sesion";
 const UN_ANO = 60 * 60 * 24 * 365;
@@ -90,7 +90,20 @@ export class Casa extends DurableObject<Env> {
     this.vistos = (await this.ctx.storage.get<string[]>("vistos")) ?? [];
     if (!this.estado) {
       this.estado = despensaInicial();
-      await this.ctx.storage.put({ estado: this.estado, version: 0 });
+      await this.ctx.storage.put({ estado: this.estado, version: 0, cambiosLista: CAMBIOS_LISTA.map((c) => c.id) });
+    }
+    // Cambios en la lista inicial que aún no se han aplicado a los datos guardados
+    const hechos = (await this.ctx.storage.get<string[]>("cambiosLista")) ?? [];
+    const pendientes = CAMBIOS_LISTA.filter((c) => !hechos.includes(c.id));
+    if (pendientes.length) {
+      let productos = this.estado.productos;
+      for (const c of pendientes) {
+        productos = productos.filter((p) => !c.borrar?.includes(p.nombre));
+        for (const [de, a] of c.renombrar ?? []) productos = productos.map((p) => (p.nombre === de ? { ...p, nombre: a } : p));
+      }
+      this.estado = { ...this.estado, productos };
+      this.version++;
+      await this.ctx.storage.put({ estado: this.estado, version: this.version, cambiosLista: [...hechos, ...pendientes.map((c) => c.id)] });
     }
   }
 

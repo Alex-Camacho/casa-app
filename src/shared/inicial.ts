@@ -7,13 +7,13 @@ type Fila = string | [nombre: string, unidad: string];
 const LISTA: Record<SeccionId, Fila[]> = {
   bano: [
     ["Papel higiénico", "rollos"], "Gel de ducha", "Champú", "Acondicionador", "Pasta de dientes",
-    "Cepillos de dientes", "Desodorante", "Jabón de manos", "Crema hidratante", "Bastoncillos",
+    "Desodorante Alex", "Jabón de manos", "Crema hidratante", "Bastoncillos",
     "Discos desmaquillantes", "Maquinillas de afeitar", "Espuma de afeitar", "Colutorio",
     "Seda dental", ["Pañuelos de papel", "paquetes"], "Toallitas húmedas", ["Tiritas", "cajas"],
   ],
   limpieza: [
     ["Lejía", "botellas"], "Limpiador multiusos", "Friegasuelos", "Limpiacristales",
-    "Desengrasante de cocina", "Limpiador de baño (antical)", "Lavavajillas a mano",
+    "Desengrasante de cocina", "Limpiador de baño antical", "Lavavajillas a mano",
     "Estropajos", "Bayetas", ["Papel de cocina", "rollos"], ["Bolsas de basura", "rollos"],
     ["Guantes de goma", "pares"], "Recambio de fregona", "Ambientador",
     ["Papel de aluminio", "rollos"], ["Film transparente", "rollos"], "Pastillas para el WC",
@@ -89,3 +89,18 @@ export function despensaInicial(): Estado {
   }
   return { productos, extras: [] };
 }
+
+/**
+ * Cambios en la lista hechos después de cargarla en la app. Se aplican una sola vez
+ * a los datos guardados, por nombre, sin tocar cantidades ni la lista de la compra.
+ */
+export const CAMBIOS_LISTA: { id: string; borrar?: string[]; renombrar?: [de: string, a: string][] }[] = [
+  {
+    id: "2026-12-16-edicion-alejandro",
+    borrar: ["Cepillos de dientes"],
+    renombrar: [
+      ["Desodorante", "Desodorante Alex"],
+      ["Limpiador de baño (antical)", "Limpiador de baño antical"],
+    ],
+  },
+];
