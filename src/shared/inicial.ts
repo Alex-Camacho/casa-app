@@ -7,34 +7,36 @@ type Fila = string | [nombre: string, unidad: string];
 const LISTA: Record<SeccionId, Fila[]> = {
   bano: [
     ["Papel higiénico", "rollos"], "Gel de ducha", "Champú", "Acondicionador", "Pasta de dientes",
-    "Desodorante Alex", "Jabón de manos", "Crema hidratante", "Bastoncillos",
-    "Discos desmaquillantes", "Maquinillas de afeitar", "Espuma de afeitar", "Colutorio",
-    "Seda dental", ["Pañuelos de papel", "paquetes"], "Toallitas húmedas", ["Tiritas", "cajas"],
+    "Desodorante hombre", "Desodorante mujer", "Crema hidratante", "Discos desmaquillantes",
+    "Cabezal venus morado afeitar", "Colutorio Listerine morado", ["Pañuelos de papel", "paquetes"],
+    ["Tiritas / Compeed", "cajas"],
   ],
   limpieza: [
-    ["Lejía", "botellas"], "Limpiador multiusos", "Friegasuelos", "Limpiacristales",
-    "Desengrasante de cocina", "Limpiador de baño antical", "Lavavajillas a mano",
-    "Estropajos", "Bayetas", ["Papel de cocina", "rollos"], ["Bolsas de basura", "rollos"],
-    ["Guantes de goma", "pares"], "Recambio de fregona", "Ambientador",
-    ["Papel de aluminio", "rollos"], ["Film transparente", "rollos"], "Pastillas para el WC",
+    "Asevi multiusos spray", "Tres brujas multiusos spray", "Friegasuelos", "Volvone",
+    "Desengrasante de cocina KH7", "Cillit Bang Cal y Suciedad baños", "Cliff baños",
+    "Desinfectante WC azul", "Fairy", "Estropajos azules cocina", "Estropajos de baño",
+    "Bayetas microfibra", ["Papel de cocina", "rollos"], ["Bolsas de basura", "rollos"],
+    ["Guantes de goma", "pares"], "Recambio de fregona", "Ambientador", "Descalcificante cafetera",
+    "Desatascador de tuberías", ["Papel de aluminio", "rollos"], ["Film transparente", "rollos"],
+    ["Papel de horno", "rollos"],
   ],
   lavadora: [
     "Detergente lavadora", "Suavizante", "Quitamanchas", ["Pastillas lavavajillas", "cajas"],
-    ["Sal lavavajillas", "paquetes"], "Abrillantador", "Limpiador de lavadora",
-    ["Toallitas atrapacolor", "cajas"], "Lejía para ropa de color", "Limpiamáquinas lavavajillas",
+    ["Sal lavavajillas", "paquetes"], "Abrillantador",
   ],
   conservas: [
-    ["Aceite de oliva", "botellas"], ["Aceite de girasol", "botellas"], "Vinagre",
-    ["Sal", "paquetes"], ["Azúcar", "kg"], ["Harina", "kg"], ["Arroz", "kg"],
-    ["Macarrones", "paquetes"], ["Espaguetis", "paquetes"], ["Fideos", "paquetes"],
-    ["Garbanzos", "paquetes"], ["Lentejas", "paquetes"], ["Alubias", "paquetes"],
-    ["Atún en lata", "latas"], ["Sardinas en lata", "latas"], ["Tomate frito", "briks"],
-    ["Tomate triturado", "botes"], ["Caldo de pollo", "briks"], "Pimentón", "Orégano",
-    "Pimienta negra", "Comino", "Laurel", ["Café", "paquetes"], ["Infusiones", "cajas"],
-    ["Cacao en polvo", "botes"], ["Galletas", "paquetes"], ["Cereales", "cajas"],
-    ["Pan rallado", "paquetes"], ["Mayonesa", "botes"], ["Ketchup", "botes"],
-    ["Aceitunas", "latas"], ["Pimientos del piquillo", "latas"], ["Maíz dulce", "latas"],
-    ["Mermelada", "botes"], ["Miel", "botes"], ["Agua", "garrafas"],
+    ["Aceite de oliva", "botellas"], ["Aceite de cocinar", "botellas"], "Vinagre",
+    ["Sal gruesa", "paquetes"], ["Sal fina", "paquetes"], ["Azúcar", "kg"], ["Harina de trigo", "kg"],
+    ["Harina de avena", "kg"], ["Arroz SOS", "kg"], ["Rigatoni / Macarrones", "paquetes"],
+    ["Tagliatelle / Espaguetis", "paquetes"], ["Fideos nº 0", "paquetes"], ["Garbanzos", "botes"],
+    ["Lentejas", "paquetes"], ["Atún en lata en aceite", "latas"], ["Atún en lata con tomate", "latas"],
+    ["Sardinas en lata", "latas"], ["Tomate frito", "briks"], ["Tomate triturado", "botes"],
+    ["Caldo de pollo", "briks"], "Pimentón", "Orégano", "Perejil", "Tomillo", "Eneldo",
+    "Pimienta negra", "Ajo en polvo", "Curry en polvo", "Comino", "Ras el hanout", "Canela",
+    "Cayena", "Laurel", ["Café en grano Lavazza", "paquetes"], ["Infusiones", "cajas"],
+    ["Cacao en polvo", "botes"], ["Avena en copos gruesos integral", "cajas"],
+    ["Pan rallado", "paquetes"], ["Mayonesa", "botes"], ["Ketchup", "botes"], ["Aceitunas", "latas"],
+    ["Miel", "botes"],
   ],
   carne: [
     ["Pechuga de pollo", "bandejas"], ["Muslos de pollo", "bandejas"], ["Carne picada", "bandejas"],
@@ -90,17 +92,78 @@ export function despensaInicial(): Estado {
   return { productos, extras: [] };
 }
 
+/** Nombres de la primera lista que se cargó: solo estos se pueden quitar al revisar una sección
+ * (lo que hayáis añadido vosotros desde la app no se toca nunca). */
+const NOMBRES_ORIGINALES = new Set(["Abrillantador", "Aceite de girasol", "Aceite de oliva", "Aceitunas", "Acondicionador", "Agua", "Aguacates", "Ajos", "Alubias", "Ambientador", "Arroz", "Atún en lata", "Azúcar", "Bacalao", "Bacon", "Bastoncillos", "Bayetas", "Berenjena", "Bolsas de basura", "Boquerones", "Brócoli", "Cacao en polvo", "Café", "Calabacín", "Calamares", "Caldo de pollo", "Carne picada", "Cebollas", "Cepillos de dientes", "Cereales", "Champiñones", "Champú", "Chorizo", "Colutorio", "Comino", "Costillas de cerdo", "Crema hidratante", "Desengrasante de cocina", "Desodorante", "Detergente lavadora", "Discos desmaquillantes", "Dorada", "Espaguetis", "Espinacas", "Espuma de afeitar", "Estropajos", "Fideos", "Filetes de pavo", "Filetes de ternera", "Film transparente", "Fresas", "Friegasuelos", "Fuet", "Galletas", "Garbanzos", "Gel de ducha", "Guantes de goma", "Hamburguesas", "Harina", "Huevos", "Infusiones", "Jabón de manos", "Jamón cocido", "Jamón serrano", "Ketchup", "Langostinos", "Laurel", "Lavavajillas a mano", "Leche", "Lechuga", "Lejía", "Lejía para ropa de color", "Lentejas", "Limones", "Limpiacristales", "Limpiador de baño (antical)", "Limpiador de lavadora", "Limpiador multiusos", "Limpiamáquinas lavavajillas", "Lomo de cerdo", "Lomo embuchado", "Lubina", "Macarrones", "Mandarinas", "Mantequilla", "Manzanas", "Maquinillas de afeitar", "Mayonesa", "Maíz dulce", "Mejillones", "Merluza", "Mermelada", "Miel", "Morcilla", "Mortadela", "Muslos de pollo", "Naranjas", "Nata para cocinar", "Natillas", "Orégano", "Palitos de surimi", "Pan de barra", "Pan de hamburguesa", "Pan de molde", "Pan integral", "Pan rallado", "Pan tostado", "Papel de aluminio", "Papel de cocina", "Papel higiénico", "Pasta de dientes", "Pastillas lavavajillas", "Pastillas para el WC", "Patatas", "Pañuelos de papel", "Pechuga de pavo", "Pechuga de pollo", "Pepino", "Peras", "Perejil", "Picos", "Pimentón", "Pimienta negra", "Pimiento rojo", "Pimiento verde", "Pimientos del piquillo", "Plátanos", "Queso curado", "Queso en lonchas", "Queso fresco", "Queso rallado", "Quitamanchas", "Recambio de fregona", "Sal", "Sal lavavajillas", "Salchichas", "Salchichón", "Salmón", "Sardinas en lata", "Seda dental", "Sobrasada", "Suavizante", "Tiritas", "Toallitas atrapacolor", "Toallitas húmedas", "Tomate frito", "Tomate triturado", "Tomates", "Tortillas de trigo", "Vinagre", "Yogures", "Zanahorias"]);
+
+export interface Revision {
+  id: string;
+  /** Secciones revisadas: quedan exactamente como en LISTA. */
+  secciones?: SeccionId[];
+  /** Productos que cambian de nombre (conservan cantidad y si están en la lista). */
+  renombrar?: [seccion: SeccionId, de: string[], a: string][];
+}
+
 /**
- * Cambios en la lista hechos después de cargarla en la app. Se aplican una sola vez
- * a los datos guardados, por nombre, sin tocar cantidades ni la lista de la compra.
+ * Revisiones de la lista hechas después de cargarla en la app. Se aplican una sola vez
+ * a los datos guardados, sin tocar cantidades ni la lista de la compra.
  */
-export const CAMBIOS_LISTA: { id: string; borrar?: string[]; renombrar?: [de: string, a: string][] }[] = [
+export const REVISIONES: Revision[] = [
   {
     id: "2026-12-16-edicion-alejandro",
-    borrar: ["Cepillos de dientes"],
     renombrar: [
-      ["Desodorante", "Desodorante Alex"],
-      ["Limpiador de baño (antical)", "Limpiador de baño antical"],
+      ["bano", ["Desodorante"], "Desodorante Alex"],
+      ["limpieza", ["Limpiador de baño (antical)"], "Limpiador de baño antical"],
+    ],
+    secciones: [],
+  },
+  {
+    id: "2026-12-16-revision-hasta-carne",
+    secciones: ["bano", "limpieza", "lavadora", "conservas", "carne"],
+    renombrar: [
+      ["bano", ["Desodorante Alex", "Desodorante"], "Desodorante hombre"],
+      ["bano", ["Maquinillas de afeitar"], "Cabezal venus morado afeitar"],
+      ["bano", ["Colutorio"], "Colutorio Listerine morado"],
+      ["bano", ["Tiritas"], "Tiritas / Compeed"],
+      ["limpieza", ["Limpiador multiusos"], "Asevi multiusos spray"],
+      ["limpieza", ["Desengrasante de cocina"], "Desengrasante de cocina KH7"],
+      ["limpieza", ["Limpiador de baño antical", "Limpiador de baño (antical)"], "Cillit Bang Cal y Suciedad baños"],
+      ["limpieza", ["Lavavajillas a mano"], "Fairy"],
+      ["limpieza", ["Estropajos"], "Estropajos azules cocina"],
+      ["limpieza", ["Bayetas"], "Bayetas microfibra"],
+      ["limpieza", ["Pastillas para el WC"], "Desinfectante WC azul"],
+      ["conservas", ["Aceite de girasol"], "Aceite de cocinar"],
+      ["conservas", ["Sal"], "Sal fina"],
+      ["conservas", ["Harina"], "Harina de trigo"],
+      ["conservas", ["Arroz"], "Arroz SOS"],
+      ["conservas", ["Macarrones"], "Rigatoni / Macarrones"],
+      ["conservas", ["Espaguetis"], "Tagliatelle / Espaguetis"],
+      ["conservas", ["Fideos"], "Fideos nº 0"],
+      ["conservas", ["Atún en lata"], "Atún en lata en aceite"],
+      ["conservas", ["Café"], "Café en grano Lavazza"],
+      ["conservas", ["Cereales"], "Avena en copos gruesos integral"],
     ],
   },
 ];
+
+export function aplicarRevision(productos: Producto[], r: Revision): Producto[] {
+  let lista = productos;
+  for (const [sec, des, a] of r.renombrar ?? []) {
+    if (lista.some((p) => p.seccion === sec && p.nombre === a)) continue;
+    const i = lista.findIndex((p) => p.seccion === sec && des.includes(p.nombre));
+    if (i >= 0) lista = lista.map((p, j) => (j === i ? { ...p, nombre: a } : p));
+  }
+  const objetivo = despensaInicial().productos;
+  for (const sec of r.secciones ?? []) {
+    const queda = objetivo.filter((p) => p.seccion === sec);
+    const nombres = new Set(queda.map((p) => p.nombre));
+    // Quita lo de la lista original que ya no usáis
+    lista = lista.filter((p) => p.seccion !== sec || nombres.has(p.nombre) || !NOMBRES_ORIGINALES.has(p.nombre));
+    for (const q of queda) {
+      const actual = lista.find((p) => p.seccion === sec && p.nombre === q.nombre);
+      if (!actual) lista = [...lista, q];
+      else if (actual.unidad !== q.unidad) lista = lista.map((p) => (p === actual ? { ...p, unidad: q.unidad } : p));
+    }
+  }
+  return lista;
+}
