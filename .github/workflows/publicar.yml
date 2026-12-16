@@ -45,8 +45,8 @@ jobs:
       - name: ¿Está configurado Cloudflare?
         id: token
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "::warning::Falta el secreto CLOUDFLARE_API_TOKEN: no se publica (ver README)."
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$CLAVE_CASA" ]; then
+            echo "::warning::Falta algún secreto (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID o CLAVE_CASA): no se publica (ver README)."
             echo "hay=no" >> "$GITHUB_OUTPUT"
           else
             echo "hay=si" >> "$GITHUB_OUTPUT"
@@ -60,9 +60,10 @@ jobs:
           cache: npm
       - if: steps.token.outputs.hay == 'si'
         run: npm ci
-      - name: Publicar en Cloudflare
+      - name: Publicar en Cloudflare (con la clave de la casa)
         if: steps.token.outputs.hay == 'si'
-        run: npm run deploy
-      - name: Guardar la clave de la casa
-        if: steps.token.outputs.hay == 'si' && env.CLAVE_CASA != ''
-        run: printf '%s' "$CLAVE_CASA" | npx wrangler secret put CLAVE_CASA
+        run: |
+          node -e 'require("fs").writeFileSync(process.env.RUNNER_TEMP + "/secretos.json", JSON.stringify({ CLAVE_CASA: process.env.CLAVE_CASA }))'
+          npm run build
+          npx wrangler deploy --secrets-file "$RUNNER_TEMP/secretos.json"
+          rm -f "$RUNNER_TEMP/secretos.json"
