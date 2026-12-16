@@ -52,4 +52,4 @@ cuando el repositorio tiene estos secretos en GitHub → Settings → Secrets an
 2. `CLOUDFLARE_ACCOUNT_ID`: aparece en la página principal de Workers de Cloudflare.
 3. `CLAVE_CASA`: la clave que pediréis al entrar.
 
-La app queda en `https://casa.<vuestro-subdominio>.workers.dev`.
+La app está en **https://casa.suapcordoba.workers.dev** (Worker `casa`, independiente de SUAP).
