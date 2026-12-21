@@ -91,6 +91,25 @@ export function Campo({ etiqueta, ayuda, children }: { etiqueta: string; ayuda?:
   );
 }
 
+/** Elegir si algo es de la compra básica o solo de vez en cuando. */
+export function Prioridad({ opcional, onCambio }: { opcional: boolean; onCambio: (opcional: boolean) => void }) {
+  return (
+    <div role="group" aria-label="Necesario u opcional" className="grid grid-cols-2 gap-1 rounded-2xl bg-crema p-1">
+      {[false, true].map((v) => (
+        <button
+          key={String(v)}
+          type="button"
+          aria-pressed={opcional === v}
+          onClick={() => onCambio(v)}
+          className={`rounded-xl py-2.5 font-bold ${opcional === v ? "bg-white text-terracota shadow-sm" : "text-suave"}`}
+        >
+          {v ? "Opcional" : "Necesario"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export const claseInput =
   "w-full rounded-2xl border border-borde bg-white px-4 py-3 outline-none focus:border-terracota focus:ring-2 focus:ring-terracota/20";
 
