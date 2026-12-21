@@ -5,6 +5,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { aplicar, completar, type Envio, type Estado } from "../shared/dominio";
 import { REVISIONES, aplicarRevision, despensaInicial } from "../shared/inicial";
+import { RECETAS, cargarReceta } from "../shared/recetas";
 
 const COOKIE = "casa_sesion";
 const UN_ANO = 60 * 60 * 24 * 365;
@@ -102,6 +103,14 @@ export class Casa extends DurableObject<Env> {
       this.estado = { ...this.estado, productos };
       this.version++;
       await this.ctx.storage.put({ estado: this.estado, version: this.version, cambiosLista: [...hechas, ...pendientes.map((r) => r.id)] });
+    }
+    // Recetas nuevas que aún no se han cargado
+    const cargadas = (await this.ctx.storage.get<string[]>("recetasCargadas")) ?? [];
+    const nuevas = RECETAS.filter((r) => !cargadas.includes(r.id));
+    if (nuevas.length) {
+      this.estado = nuevas.reduce(cargarReceta, this.estado);
+      this.version++;
+      await this.ctx.storage.put({ estado: this.estado, version: this.version, recetasCargadas: [...cargadas, ...nuevas.map((r) => r.id)] });
     }
   }
 
