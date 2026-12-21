@@ -7,7 +7,7 @@ import { formato } from "./comunes";
 
 function revisar(estado: Estado, r: Receta) {
   const lineas = r.ingredientes.map((ing) => ({ ing, ...comprobar(estado, ing) }));
-  const de = (s: Situacion) => lineas.filter((l) => l.situacion === s);
+  const de = (s: Situacion) => lineas.filter((l) => l.situacion === s && !l.ing.opcional);
   return { lineas, faltan: de("falta"), fuera: de("fuera") };
 }
 
@@ -135,7 +135,9 @@ function Ficha({ estado, receta, onEditar, onVolver }: { estado: Estado; receta:
               ? `Os ${faltan.length === 1 ? "falta 1 ingrediente" : `faltan ${faltan.length} ingredientes`}`
               : fuera.length
                 ? "De la despensa no falta nada"
-                : "Tenéis todos los ingredientes"}
+                : lineas.some((l) => l.ing.opcional && l.situacion !== "hay" && l.situacion !== "poco")
+                  ? "Tenéis todo lo necesario"
+                  : "Tenéis todos los ingredientes"}
           </p>
           {faltan.length > 0 && <p className="mt-0.5">{faltan.map((l) => l.ing.nombre).join(", ")}. Ya {faltan.length === 1 ? "está" : "están"} en la lista de la compra.</p>}
           {fuera.length > 0 && <p className="mt-0.5">Comprobad si tenéis: {fuera.map((l) => l.ing.nombre).join(", ")}.</p>}
@@ -194,6 +196,7 @@ const ICONOS: Record<Situacion, { clase: string; icono: React.ReactNode }> = {
 };
 
 function Linea({ estado, ing, situacion, producto }: { estado: Estado } & { ing: Ingrediente } & ReturnType<typeof comprobar>) {
+  const icono = situacion === "falta" && ing.opcional ? "fuera" : situacion;
   const extra = producto ? undefined : estado.extras.find((e) => normal(e.texto) === normal(ing.nombre));
   const apuntado = producto ? enLista(producto) : !!extra;
   // Lo que ha entrado solo en la lista (no queda, o está en el mínimo) no se puede quitar desde aquí.
@@ -213,14 +216,15 @@ function Linea({ estado, ing, situacion, producto }: { estado: Estado } & { ing:
   };
 
   return (
-    <li className={`flex items-center gap-3 px-3 py-3 ${situacion === "falta" ? "bg-terracota-claro/60" : ""}`}>
-      <span className={`grid size-9 shrink-0 place-items-center rounded-full ${ICONOS[situacion].clase}`} aria-hidden>
-        {ICONOS[situacion].icono}
+    <li className={`flex items-center gap-3 px-3 py-3 ${situacion === "falta" && !ing.opcional ? "bg-terracota-claro/60" : ""}`}>
+      <span className={`grid size-9 shrink-0 place-items-center rounded-full ${ICONOS[icono].clase}`} aria-hidden>
+        {ICONOS[icono].icono}
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[17px] leading-snug break-words">
           <b>{ing.nombre}</b>
           {ing.cantidad && <span className="text-suave"> · {ing.cantidad}</span>}
+          {ing.opcional && <span className="text-suave"> · opcional</span>}
         </p>
         <p className={`text-sm ${situacion === "falta" ? "font-bold text-terracota" : "text-suave"}`}>
           {detalle}

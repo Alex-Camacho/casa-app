@@ -59,6 +59,8 @@ export interface Ingrediente {
   cantidad: string;
   /** Producto de la despensa con el que se comprueba si queda; null = no está en la despensa. */
   productoId: string | null;
+  /** Si falta, no cuenta como que falte algo para la receta. */
+  opcional?: boolean;
 }
 
 export interface Receta {
@@ -218,6 +220,7 @@ function limpiarReceta(r: Receta): Receta {
       nombre: String(i.nombre).trim().slice(0, 120),
       cantidad: String(i.cantidad).trim().slice(0, 60),
       productoId: i.productoId == null ? null : String(i.productoId),
+      opcional: !!i.opcional,
     })),
     elaboracion: String(r.elaboracion).trim().slice(0, 20000),
   };

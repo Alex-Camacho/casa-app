@@ -220,6 +220,12 @@ function FilaIngrediente({
           </div>
         )
       )}
+      {ing.nombre.trim() && (
+        <label className="mt-1 flex w-fit items-center gap-2 px-1 py-1.5 text-sm font-bold text-suave">
+          <input type="checkbox" className="size-5 accent-terracota" checked={!!ing.opcional} onChange={(e) => onCambio({ opcional: e.target.checked })} />
+          Opcional
+        </label>
+      )}
     </li>
   );
 }
