@@ -33,7 +33,8 @@ export default function App() {
     return <Entrar necesitaClave={conexion === "sin-sesion"} onListo={() => setNombre(quien())} />;
   }
 
-  const faltan = estado ? estado.productos.filter(enLista).length + estado.extras.length : 0;
+  // El número del menú cuenta solo lo necesario.
+  const faltan = estado ? estado.productos.filter((p) => enLista(p) && !p.opcional).length + estado.extras.filter((e) => !e.opcional).length : 0;
   const ir = (p: Pestana) => {
     history.replaceState(null, "", p === "despensa" ? "#" : `#${p}`);
     setRuta(leerRuta());

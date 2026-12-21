@@ -12,6 +12,9 @@ al instante en los dos móviles.
 - **Stock con cantidades**: botones − y + en cada producto, y **No queda** para ponerlo a 0.
 - **Lista de la compra automática**: un producto pasa solo a la lista cuando queda su
   mínimo o menos (por defecto, cuando no queda). También se puede apuntar a mano con el carrito.
+- **Necesario u opcional**: lo que se compra solo de vez en cuando se marca como opcional (tocando su
+  nombre en la lista o al editarlo en la despensa) y sale en un bloque aparte, plegado, al final de la
+  lista. Se recuerda para las próximas compras. Mientras no se diga otra cosa, todo es necesario.
 - **En la tienda**: se marca lo que va al carro, se elige cuántos comprar y, al pulsar
   **Terminar compra**, lo marcado se suma a la despensa y sale de la lista.
 - **Cosas sueltas** en la lista que no están en la despensa (p. ej. "Velas de cumpleaños").

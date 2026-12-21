@@ -131,6 +131,7 @@ function Fila({ p, onEditar }: { p: Producto; onEditar: () => void }) {
             </>
           )}
           {p.minimo > 0 && <span className="text-suave">· mín. {formato(p.minimo)}</span>}
+          {p.opcional && <span className="text-suave">· opcional</span>}
         </div>
       </div>
       <Contador

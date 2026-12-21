@@ -40,6 +40,8 @@ export interface Producto {
   comprado: boolean;
   /** Cuántos comprar; null = lo que haga falta para pasar del mínimo. */
   aComprar: number | null;
+  /** Se compra solo de vez en cuando: en la lista va aparte de lo necesario. Sin valor = necesario. */
+  opcional?: boolean;
   cambio?: { por: string; cuando: number };
 }
 
@@ -49,6 +51,7 @@ export interface Extra {
   texto: string;
   seccion: SeccionLista;
   comprado: boolean;
+  opcional?: boolean;
   por?: string;
 }
 
@@ -86,13 +89,14 @@ export function completar(estado: Omit<Estado, "recetas"> & { recetas?: Receta[]
 
 export type Op =
   | { tipo: "crear"; producto: Producto }
-  | { tipo: "editar"; id: string; campos: Partial<Pick<Producto, "nombre" | "seccion" | "minimo" | "unidad" | "cantidad">> }
+  | { tipo: "editar"; id: string; campos: Partial<Pick<Producto, "nombre" | "seccion" | "minimo" | "unidad" | "cantidad" | "opcional">> }
   | { tipo: "borrar"; id: string }
   | { tipo: "sumar"; id: string; delta: number }
   | { tipo: "noQueda"; id: string }
   | { tipo: "apuntar"; id: string; valor: boolean }
   | { tipo: "comprado"; id: string; valor: boolean }
   | { tipo: "aComprar"; id: string; valor: number }
+  | { tipo: "opcional"; id: string; valor: boolean }
   | { tipo: "extra"; extra: Extra }
   | { tipo: "borrarExtra"; id: string }
   | { tipo: "terminarCompra" }
@@ -141,6 +145,7 @@ export function aplicar(estado: Estado, envio: Envio, ahora = Date.now()): Estad
         ...(c.unidad != null ? { unidad: c.unidad.trim() } : {}),
         ...(c.minimo != null ? { minimo: limpio(c.minimo) } : {}),
         ...(c.cantidad != null ? { cantidad: limpio(c.cantidad) } : {}),
+        ...(c.opcional != null ? { opcional: !!c.opcional } : {}),
         cambio: firma,
       }));
     }
@@ -169,6 +174,12 @@ export function aplicar(estado: Estado, envio: Envio, ahora = Date.now()): Estad
       };
     case "aComprar":
       return cambiar(estado, op.id, (p) => ({ ...p, aComprar: Math.max(1, limpio(op.valor, 1)) }));
+    case "opcional":
+      return {
+        ...estado,
+        productos: estado.productos.map((p) => (p.id === op.id ? { ...p, opcional: !!op.valor, cambio: firma } : p)),
+        extras: estado.extras.map((e) => (e.id === op.id ? { ...e, opcional: !!op.valor } : e)),
+      };
     case "extra":
       if (estado.extras.some((e) => e.id === op.extra.id)) return estado;
       return { ...estado, extras: [...estado.extras, { ...op.extra, por }] };

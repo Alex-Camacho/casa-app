@@ -2,7 +2,7 @@ import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { SECCIONES, nuevoId, type Producto, type SeccionId } from "../../shared/dominio";
 import { hacer } from "../sync";
-import { Campo, Contador, Hoja, UNIDADES, claseInput, haceCuanto } from "./comunes";
+import { Campo, Contador, Hoja, Prioridad, UNIDADES, claseInput, haceCuanto } from "./comunes";
 
 /** Crear un producto nuevo (sin `producto`) o editar uno que ya existe. */
 export function EditarProducto({
@@ -19,13 +19,14 @@ export function EditarProducto({
   const [unidad, setUnidad] = useState(producto?.unidad ?? "uds");
   const [cantidad, setCantidad] = useState(producto?.cantidad ?? 1);
   const [minimo, setMinimo] = useState(producto?.minimo ?? 0);
+  const [opcional, setOpcional] = useState(!!producto?.opcional);
   const [borrando, setBorrando] = useState(false);
 
   const guardar = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nombre.trim()) return;
     if (producto) {
-      hacer({ tipo: "editar", id: producto.id, campos: { nombre, seccion, unidad, cantidad, minimo } });
+      hacer({ tipo: "editar", id: producto.id, campos: { nombre, seccion, unidad, cantidad, minimo, opcional } });
     } else {
       hacer({
         tipo: "crear",
@@ -39,6 +40,7 @@ export function EditarProducto({
           apuntado: false,
           comprado: false,
           aComprar: null,
+          opcional,
         },
       });
     }
@@ -86,6 +88,12 @@ export function EditarProducto({
         <p className="mt-2 text-sm text-suave">
           Cuando quede {minimo === 0 ? "0" : `${minimo} o menos`}, pasa solo a la lista de la compra.
         </p>
+
+        <div className="mt-5">
+          <p className="mb-1 text-sm font-bold text-suave">En la lista de la compra</p>
+          <Prioridad opcional={opcional} onCambio={setOpcional} />
+          {opcional && <p className="mt-1 text-sm text-suave">Saldrá aparte, en «Opcional», sin mezclarse con la compra básica.</p>}
+        </div>
 
         <button type="submit" className="mt-6 w-full rounded-2xl bg-terracota py-4 text-lg font-extrabold text-white active:scale-[.98]">
           {producto ? "Guardar" : "Añadir a la despensa"}
