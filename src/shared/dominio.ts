@@ -52,9 +52,36 @@ export interface Extra {
   por?: string;
 }
 
+export interface Ingrediente {
+  id: string;
+  nombre: string;
+  /** Texto libre: "200 g", "2 dientes"… */
+  cantidad: string;
+  /** Producto de la despensa con el que se comprueba si queda; null = no está en la despensa. */
+  productoId: string | null;
+  /** Si falta, no cuenta como que falte algo para la receta. */
+  opcional?: boolean;
+}
+
+export interface Receta {
+  id: string;
+  nombre: string;
+  raciones: number;
+  ingredientes: Ingrediente[];
+  /** Un paso por línea. */
+  elaboracion: string;
+  cambio?: { por: string; cuando: number };
+}
+
 export interface Estado {
   productos: Producto[];
   extras: Extra[];
+  recetas: Receta[];
+}
+
+/** Los datos guardados antes de que existiera el recetario no traen `recetas`. */
+export function completar(estado: Omit<Estado, "recetas"> & { recetas?: Receta[] }): Estado {
+  return { ...estado, recetas: estado.recetas ?? [] };
 }
 
 export type Op =
@@ -68,7 +95,9 @@ export type Op =
   | { tipo: "aComprar"; id: string; valor: number }
   | { tipo: "extra"; extra: Extra }
   | { tipo: "borrarExtra"; id: string }
-  | { tipo: "terminarCompra" };
+  | { tipo: "terminarCompra" }
+  | { tipo: "guardarReceta"; receta: Receta }
+  | { tipo: "borrarReceta"; id: string };
 
 /** Operación tal y como viaja: con id (para no aplicarla dos veces) y quién la hizo. */
 export interface Envio {
@@ -134,6 +163,7 @@ export function aplicar(estado: Estado, envio: Envio, ahora = Date.now()): Estad
       }));
     case "comprado":
       return {
+        ...estado,
         productos: estado.productos.map((p) => (p.id === op.id ? { ...p, comprado: op.valor } : p)),
         extras: estado.extras.map((e) => (e.id === op.id ? { ...e, comprado: op.valor } : e)),
       };
@@ -147,6 +177,7 @@ export function aplicar(estado: Estado, envio: Envio, ahora = Date.now()): Estad
     case "terminarCompra":
       // Lo marcado en el carro vuelve a la despensa y sale de la lista.
       return {
+        ...estado,
         productos: estado.productos.map((p) =>
           p.comprado && enLista(p)
             ? {
@@ -163,7 +194,76 @@ export function aplicar(estado: Estado, envio: Envio, ahora = Date.now()): Estad
         ),
         extras: estado.extras.filter((e) => !e.comprado),
       };
+    case "guardarReceta": {
+      const receta = { ...limpiarReceta(op.receta), cambio: firma };
+      return {
+        ...estado,
+        recetas: estado.recetas.some((r) => r.id === receta.id)
+          ? estado.recetas.map((r) => (r.id === receta.id ? receta : r))
+          : [...estado.recetas, receta],
+      };
+    }
+    case "borrarReceta":
+      return { ...estado, recetas: estado.recetas.filter((r) => r.id !== op.id) };
+    default:
+      return estado; // operación de una versión más nueva de la app
   }
+}
+
+function limpiarReceta(r: Receta): Receta {
+  return {
+    id: String(r.id),
+    nombre: String(r.nombre).trim().slice(0, 120),
+    raciones: Math.max(1, Math.round(limpio(r.raciones, 1))),
+    ingredientes: r.ingredientes.slice(0, 100).map((i) => ({
+      id: String(i.id),
+      nombre: String(i.nombre).trim().slice(0, 120),
+      cantidad: String(i.cantidad).trim().slice(0, 60),
+      productoId: i.productoId == null ? null : String(i.productoId),
+      opcional: !!i.opcional,
+    })),
+    elaboracion: String(r.elaboracion).trim().slice(0, 20000),
+  };
+}
+
+/** Texto sin tildes ni mayúsculas, para buscar y comparar nombres. */
+export const normal = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+/**
+ * Qué pasa con un ingrediente según la despensa:
+ *  · hay: queda en casa · poco: queda, pero está en su mínimo o por debajo
+ *  · falta: no queda · fuera: no está en la despensa, así que no se puede saber
+ */
+export type Situacion = "hay" | "poco" | "falta" | "fuera";
+
+export function comprobar(estado: Estado, ing: Ingrediente): { situacion: Situacion; producto?: Producto } {
+  const producto =
+    estado.productos.find((p) => p.id === ing.productoId) ?? estado.productos.find((p) => normal(p.nombre) === normal(ing.nombre));
+  if (!producto) return { situacion: "fuera" };
+  if (producto.cantidad === 0) return { situacion: "falta", producto };
+  return { situacion: producto.cantidad <= producto.minimo ? "poco" : "hay", producto };
+}
+
+const NO_COMESTIBLES: SeccionId[] = ["bano", "limpieza", "lavadora"];
+const raiz = (palabra: string) => (palabra.length > 4 ? palabra.replace(/e?s$/, "") : palabra);
+
+/** Productos de la despensa que se parecen a lo escrito ("tomate" → "Tomates pera", "Tomate frito"…). */
+export function parecidos(productos: Producto[], texto: string, max = 8): Producto[] {
+  const q = normal(texto);
+  const palabras = q.split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 3).map(raiz);
+  if (!palabras.length) return [];
+  return productos
+    .filter((p) => !NO_COMESTIBLES.includes(p.seccion))
+    .map((p) => {
+      const n = normal(p.nombre);
+      const trozos = n.split(/[^a-z0-9ñ]+/);
+      const aciertos = palabras.filter((w) => trozos.some((t) => t.startsWith(w))).length;
+      return { p, puntos: aciertos * 10 + (n === q ? 5 : 0) + (n.startsWith(palabras[0]) ? 2 : 0), aciertos };
+    })
+    .filter((x) => x.aciertos > 0)
+    .sort((a, b) => b.puntos - a.puntos || a.p.nombre.length - b.p.nombre.length)
+    .slice(0, max)
+    .map((x) => x.p);
 }
 
 export function nuevoId() {

@@ -23,6 +23,6 @@ html, body {
   overscroll-behavior-y: none;
 }
 button { cursor: pointer; touch-action: manipulation; }
-input, select { font-size: 16px; } /* evita que el iPhone haga zoom al escribir */
+input, select, textarea { font-size: 16px; } /* evita que el iPhone haga zoom al escribir */
 .pb-seguro { padding-bottom: env(safe-area-inset-bottom); }
 .pt-seguro { padding-top: env(safe-area-inset-top); }

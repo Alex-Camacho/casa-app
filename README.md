@@ -1,7 +1,7 @@
 # 🏡 Nuestra casa
 
 App para el móvil o la tablet (se instala en la pantalla de inicio) para llevar la
-**despensa** y la **lista de la compra** de casa entre dos personas, con los cambios
+**despensa**, la **lista de la compra** y las **recetas** de casa entre dos personas, con los cambios
 al instante en los dos móviles.
 
 ## Qué hace
@@ -18,8 +18,10 @@ al instante en los dos móviles.
 - **Compartir** la lista por WhatsApp u otra app.
 - **Sin cobertura** (p. ej. en el súper) sigue funcionando: los cambios se guardan en el móvil
   y se envían solos al volver la conexión.
-
-Fase 2 (pendiente): recetario.
+- **Recetas** con raciones, ingredientes y elaboración. Cada ingrediente se une a un producto de la
+  despensa y, al abrir la receta, se ve qué falta. Solo se mira si queda algo del producto, no si la
+  cantidad alcanza. Lo que no está en la despensa sale como «por comprobar» y se puede apuntar en la lista.
+  Los ingredientes opcionales no cuentan como que falten.
 
 ## Cómo está hecha
 

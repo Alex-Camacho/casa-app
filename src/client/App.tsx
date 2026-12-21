@@ -1,18 +1,33 @@
-import { CloudOff, LogOut, Package, ShoppingBasket, UserRound } from "lucide-react";
-import { useState } from "react";
+import { ChefHat, CloudOff, LogOut, Package, ShoppingBasket, UserRound } from "lucide-react";
+import { useEffect, useState } from "react";
 import { enLista } from "../shared/dominio";
 import { Compra } from "./components/Compra";
 import { Despensa } from "./components/Despensa";
+import { Recetas } from "./components/Recetas";
 import { Campo, Hoja, claseInput } from "./components/comunes";
 import { entrar, ponerQuien, quien, salir, useCasa } from "./sync";
 
-type Pestana = "despensa" | "compra";
+type Pestana = "despensa" | "compra" | "recetas";
+
+const TITULOS: Record<Pestana, string> = { despensa: "Despensa", compra: "Lista de la compra", recetas: "Recetas" };
+
+/** La pantalla va en la dirección (#compra, #recetas/id…) para que funcione el botón de atrás del móvil. */
+function leerRuta(): { pestana: Pestana; resto: string[] } {
+  const [p, ...resto] = location.hash.slice(1).split("/");
+  return { pestana: p === "compra" || p === "recetas" ? p : "despensa", resto };
+}
 
 export default function App() {
   const { estado, conexion, pendientes } = useCasa();
-  const [pestana, setPestana] = useState<Pestana>(() => (location.hash === "#compra" ? "compra" : "despensa"));
+  const [{ pestana, resto }, setRuta] = useState(leerRuta);
   const [menu, setMenu] = useState(false);
   const [nombre, setNombre] = useState(quien());
+
+  useEffect(() => {
+    const f = () => setRuta(leerRuta());
+    addEventListener("popstate", f);
+    return () => removeEventListener("popstate", f);
+  }, []);
 
   if (conexion === "sin-sesion" || !nombre) {
     return <Entrar necesitaClave={conexion === "sin-sesion"} onListo={() => setNombre(quien())} />;
@@ -20,8 +35,8 @@ export default function App() {
 
   const faltan = estado ? estado.productos.filter(enLista).length + estado.extras.length : 0;
   const ir = (p: Pestana) => {
-    setPestana(p);
-    history.replaceState(null, "", p === "compra" ? "#compra" : "#");
+    history.replaceState(null, "", p === "despensa" ? "#" : `#${p}`);
+    setRuta(leerRuta());
     scrollTo({ top: 0 });
   };
 
@@ -31,7 +46,7 @@ export default function App() {
         <div className="flex items-center justify-between px-4 pt-3 pb-2">
           <h1 className="text-2xl font-black tracking-tight">
             <span aria-hidden>🏡 </span>
-            {pestana === "despensa" ? "Despensa" : "Lista de la compra"}
+            {TITULOS[pestana]}
           </h1>
           <button type="button" onClick={() => setMenu(true)} aria-label="Cuenta" className="flex items-center gap-1.5 rounded-full bg-papel px-3 py-2 text-sm font-bold text-suave border border-borde">
             <UserRound className="size-4" /> {nombre}
@@ -50,6 +65,8 @@ export default function App() {
           <p className="mt-16 text-center text-suave">{conexion === "sin-conexion" ? "Sin conexión. Abre la app con internet la primera vez." : "Cargando la despensa…"}</p>
         ) : pestana === "despensa" ? (
           <Despensa estado={estado} />
+        ) : pestana === "recetas" ? (
+          <Recetas estado={estado} ruta={resto} onRuta={() => setRuta(leerRuta())} />
         ) : (
           <Compra estado={estado} />
         )}
@@ -65,6 +82,7 @@ export default function App() {
             texto="Compra"
             numero={faltan}
           />
+          <BotonPestana activa={pestana === "recetas"} onClick={() => ir("recetas")} icono={<ChefHat className="size-6" />} texto="Recetas" />
         </div>
       </nav>
 
@@ -162,7 +180,7 @@ function Entrar({ necesitaClave, onListo }: { necesitaClave: boolean; onListo: (
           🏡
         </p>
         <h1 className="mt-3 text-center text-2xl font-black">Nuestra casa</h1>
-        <p className="mt-1 text-center text-suave">Despensa y lista de la compra</p>
+        <p className="mt-1 text-center text-suave">Despensa, lista de la compra y recetas</p>
         <Campo etiqueta="¿Quién eres?">
           <input className={claseInput} value={n} onChange={(e) => setN(e.target.value)} placeholder="Tu nombre" autoComplete="given-name" maxLength={40} />
         </Campo>

@@ -3,11 +3,12 @@
 // conexión, se guarda y se envía en cuanto vuelva. El servidor reparte el
 // resultado a todos los móviles conectados.
 import { useSyncExternalStore } from "react";
-import { aplicar, nuevoId, type Envio, type Estado, type Op } from "../shared/dominio";
+import { aplicar, completar, nuevoId, type Envio, type Estado, type Op, type Receta } from "../shared/dominio";
 
 const K_BASE = "casa.base";
 const K_PEND = "casa.pendientes";
 const K_QUIEN = "casa.quien";
+const K_BORRADOR = "casa.borradorReceta";
 
 export type Conexion = "conectando" | "conectado" | "sin-conexion" | "sin-sesion";
 
@@ -26,7 +27,8 @@ function leer<T>(k: string, def: T): T {
   }
 }
 
-let base: Estado | null = leer<Estado | null>(K_BASE, null);
+const guardada = leer<Estado | null>(K_BASE, null);
+let base: Estado | null = guardada && completar(guardada);
 let pendientes: Envio[] = leer<Envio[]>(K_PEND, []);
 let conexion: Conexion = "conectando";
 let ws: WebSocket | null = null;
@@ -92,7 +94,7 @@ export function conectar() {
   socket.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.tipo !== "estado") return;
-    base = msg.estado;
+    base = completar(msg.estado);
     const hechos = new Set<string>(msg.hechos ?? []);
     if (hechos.size) pendientes = pendientes.filter((e) => !hechos.has(e.id));
     guardar();
@@ -145,6 +147,21 @@ export function hacer(op: Op) {
   enviarPendientes();
 }
 
+/** Receta a medio escribir: se guarda en el móvil por si se cierra la app o se cambia a otra. */
+export function leerBorrador(id: string): Receta | null {
+  const b = leer<{ id: string; receta: Receta } | null>(K_BORRADOR, null);
+  return b?.id === id ? b.receta : null;
+}
+
+export function guardarBorrador(id: string, receta: Receta | null) {
+  try {
+    if (receta) localStorage.setItem(K_BORRADOR, JSON.stringify({ id, receta }));
+    else localStorage.removeItem(K_BORRADOR);
+  } catch {
+    /* almacenamiento lleno o bloqueado */
+  }
+}
+
 export function useCasa() {
   return useSyncExternalStore(
     (f) => {
@@ -183,6 +200,7 @@ export async function salir() {
   pendientes = [];
   localStorage.removeItem(K_BASE);
   localStorage.removeItem(K_PEND);
+  localStorage.removeItem(K_BORRADOR);
   conexion = "sin-sesion";
   avisar();
 }
