@@ -1,14 +1,12 @@
 import { ChevronDown, Plus, Search, ShoppingCart, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { SECCIONES, enLista, type Estado, type Producto, type SeccionId } from "../../shared/dominio";
+import { SECCIONES, enLista, normal, type Estado, type Producto, type SeccionId } from "../../shared/dominio";
 import { hacer } from "../sync";
 import { Contador, formato } from "./comunes";
 import { EditarProducto } from "./EditarProducto";
 
 // Recuerda qué secciones estaban abiertas al volver de la lista de la compra.
 let abiertasGuardadas = new Set<SeccionId>();
-
-const normal = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 export function Despensa({ estado }: { estado: Estado }) {
   const [busca, setBusca] = useState("");
@@ -17,7 +15,7 @@ export function Despensa({ estado }: { estado: Estado }) {
   const [nuevoEn, setNuevoEn] = useState<SeccionId | null>(null);
 
   const porSeccion = useMemo(() => {
-    const q = normal(busca.trim());
+    const q = normal(busca);
     const m = new Map<SeccionId, Producto[]>();
     for (const p of estado.productos) {
       if (q && !normal(p.nombre).includes(q)) continue;

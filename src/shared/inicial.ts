@@ -97,7 +97,7 @@ export function despensaInicial(): Estado {
       });
     }
   }
-  return { productos, extras: [] };
+  return { productos, extras: [], recetas: [] };
 }
 
 /** Nombres de la primera lista que se cargó: solo estos se pueden quitar al revisar una sección
